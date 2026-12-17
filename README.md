@@ -1,59 +1,124 @@
-# Gifsapp
+# GIFs App — Angular
 
-This project was generated using [Angular CLI](https://github.com/angular/angular-cli) version 21.2.3.
+GIF browsing and search application powered by the GIPHY API. It showcases modern Angular patterns — Signals, `computed`, `effect`, RxJS, and lazy-loaded routes — with trending GIFs, keyword search, infinite scroll, and a persistent search history.
 
-## Development server
+**Live demo:** [gifsa-app-angular20.netlify.app](https://gifsa-app-angular20.netlify.app/)
 
-To start a local development server, run:
+## Features
 
-```bash
-ng serve
+- Trending GIFs feed loaded from GIPHY, with infinite scroll that fetches the next page near the bottom.
+- Keyword search with results rendered as a responsive GIF grid.
+- Search history kept in a signal, deduplicated, capped at 10 entries, and persisted in `localStorage` through an `effect`.
+- History page that re-runs a previous search from the route parameter.
+- Lazy-loaded pages (`loadComponent`) inside a dashboard layout with a side menu.
+- Scroll-position restoration per page via a shared scroll-state service.
+- API responses mapped to a lean UI model (`id`, `title`, `url`).
+
+## Tech Stack
+
+| Area | Technology |
+| --- | --- |
+| Framework | Angular 21.2 (standalone components) |
+| Language | TypeScript 5.9 |
+| Reactivity | Angular Signals (`signal`, `computed`, `effect`), RxJS 7.8 |
+| HTTP | Angular `HttpClient` (`provideHttpClient` with fetch) |
+| Styling | Tailwind CSS 4.2, daisyUI 5.5 |
+| Testing | Vitest 4 (via Angular CLI) |
+| External API | GIPHY API |
+
+## Architecture
+
+```text
+src/app/
+├── app.routes.ts                 # Lazy-loaded routes under the dashboard layout
+├── gifs/
+│   ├── components/               # Side menu, GIF list, and list item
+│   ├── interfaces/               # GIPHY response and GIF models
+│   ├── mapper/                   # GIPHY-to-UI mapping
+│   ├── pages/
+│   │   ├── trending-page/        # Trending feed with infinite scroll
+│   │   ├── search-page/          # Keyword search
+│   │   └── gif-history/          # Results for a history entry
+│   └── services/giphs.service.ts # GIPHY requests + search-history state
+└── shared/                       # Scroll-state service
 ```
 
-Once the server is running, open your browser and navigate to `http://localhost:4200/`. The application will automatically reload whenever you modify any of the source files.
+`GiphsService` is the single source of truth: it holds trending GIFs, search history, and per-query result caches in signals, and derives the visible history keys with `computed`.
 
-## Code scaffolding
+## Routes
 
-Angular CLI includes powerful code scaffolding tools. To generate a new component, run:
+| Route | Screen |
+| --- | --- |
+| `/` | Redirects to `/dashboard/trending` |
+| `/dashboard/trending` | Trending GIFs with infinite scroll |
+| `/dashboard/search` | Search GIFs by keyword |
+| `/dashboard/history/:query` | Results for a previous search |
+| Any other path | Redirects to `/dashboard/trending` |
 
-```bash
-ng generate component component-name
+## Getting Started
+
+### Prerequisites
+
+- Node.js and npm compatible with Angular 21
+- A GIPHY API key ([developers.giphy.com](https://developers.giphy.com/))
+
+### Environment Configuration
+
+Set your own key in `src/environments/environment.ts`:
+
+```ts
+export const environment = {
+  production: false,
+  giphyApiKey: '<your-giphy-api-key>',
+};
 ```
 
-For a complete list of available schematics (such as `components`, `directives`, or `pipes`), run:
+> A key is currently committed in that file for convenience. Replace it with your own and avoid committing real keys to public repositories.
+
+### Install and Run
 
 ```bash
-ng generate --help
+npm install
+npm start
 ```
 
-## Building
+`npm start` runs `ng serve`; open `http://localhost:4200/`. The dev server reloads on file changes.
 
-To build the project run:
+## API Integration
+
+All requests go to `https://api.giphy.com/v1/gifs` with the key sent as the `api_key` query parameter:
+
+| Endpoint | Used for |
+| --- | --- |
+| `GET /trending` | Trending feed (paginated with `limit`/`offset`) |
+| `GET /search` | Keyword search (`q`, `limit`) |
+
+Responses are mapped from the GIPHY payload to `{ id, title, url }`, preferring the `original` image rendition.
+
+## Available Scripts
+
+| Command | Description |
+| --- | --- |
+| `npm start` | Start the development server (`ng serve`) |
+| `npm run build` | Production build (`ng build`) |
+| `npm run watch` | Development build in watch mode |
+| `npm test` | Run unit tests (`ng test`, Vitest) |
+
+## Testing
 
 ```bash
-ng build
+npm test
 ```
 
-This will compile your project and store the build artifacts in the `dist/` directory. By default, the production build optimizes your application for performance and speed.
+The only existing spec is the generated root-component test (`src/app/app.spec.ts`), which verifies that the app component is created. The service, pages, and history logic do not have dedicated tests yet, and no coverage is measured.
 
-## Running unit tests
+## Project Status
 
-To execute unit tests with the [Vitest](https://vitest.dev/) test runner, use the following command:
+The app is functional end to end — trending, search, history, and infinite scroll — and is deployed as a live demo. Possible next steps include moving the API key out of the repository, adding error/empty states for failed GIPHY requests, and expanding test coverage.
 
-```bash
-ng test
-```
+## Author
 
-## Running end-to-end tests
+**Angel Josué Martínez Castro**
 
-For end-to-end (e2e) testing, run:
-
-```bash
-ng e2e
-```
-
-Angular CLI does not come with an end-to-end testing framework by default. You can choose one that suits your needs.
-
-## Additional Resources
-
-For more information on using the Angular CLI, including detailed command references, visit the [Angular CLI Overview and Command Reference](https://angular.dev/tools/cli) page.
+- GitHub: [angelmartinezcastrojs-dev](https://github.com/angelmartinezcastrojs-dev)
+- LinkedIn: [Angel Josué Martínez Castro](https://www.linkedin.com/in/angel-josu%C3%A9-mart%C3%ADnez-castro-3804121a9/)
