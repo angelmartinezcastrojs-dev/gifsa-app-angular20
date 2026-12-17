@@ -2,7 +2,7 @@
 
 GIF browsing and search application powered by the GIPHY API. It showcases modern Angular patterns — Signals, `computed`, `effect`, RxJS, and lazy-loaded routes — with trending GIFs, keyword search, infinite scroll, and a persistent search history.
 
-**Live demo:** [gifsa-app-angular20.netlify.app](https://gifsa-app-angular20.netlify.app/)
+**Live demo:** [funny-gifs-kappa.vercel.app](https://funny-gifs-kappa.vercel.app)
 
 ## Features
 
